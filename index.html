@@ -379,6 +379,16 @@ textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--
 #ctx button[aria-checked=true]{background:color-mix(in srgb,var(--gold) 12%,transparent)}#ctx button[aria-checked=true] em{background:var(--gold);border-color:var(--gold);color:var(--on)}
 #ctx button:hover,#ctx button:focus-visible{background:color-mix(in srgb,var(--acc) 20%,transparent)}#ctx hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
 .slots button.slot{border-radius:3px}.slots button.slot:not(.long){padding:0;min-width:0}.slots button.slot.long{padding-block:0}
+.gbox{flex:1 1 170px;max-width:300px;margin-left:auto}#gsearch{width:100%}
+#gres{position:fixed;z-index:40;width:min(400px,calc(100vw - 24px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--gold);border-radius:14px;box-shadow:0 18px 46px #000a;overflow:hidden}
+#gres .glist{overflow-y:auto;max-height:min(430px,calc(100vh - 170px));padding:6px}
+#gres .kicker{padding:8px 10px 4px;font-size:10px;text-align:left}
+#gres button{display:flex;width:100%;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:8px;background:none;text-align:left}
+#gres button b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gres button:hover,#gres button.on{background:color-mix(in srgb,var(--acc) 20%,transparent)}
+#gres em{flex:none;font-style:normal;font-size:11px;padding:1px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+#gres em.m{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 60%,transparent)}#gres em.o,#gres em.b{color:var(--acc)}#gres em.r{color:var(--go);border-color:var(--go)}
+#gres .gfoot{padding:8px 10px;border-top:1px solid var(--line);font-size:11px;text-align:center}
 </style>
 </head>
 <body>
@@ -386,12 +396,12 @@ textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--
 <main>
 <div id="top">
 <div id="head" class="panel">
-<div class="bar"><button type="button" id="homeBtn" data-k="th" aria-label="Home" title="Home" hidden>⌂ Home</button><h1>Arsenal Checklist</h1><span id="total"></span><div class="actions push"><button type="button" id="wheelBtn" data-k="tw">◎ Farm Wheel</button><div class="seg"><button type="button" id="expBtn" disabled title="Save your progress to a file">⇩ Export</button><button type="button" id="impBtn" disabled title="Load progress from a file">⇧ Import</button><input type="file" id="impFile" accept=".json,application/json" hidden><button type="button" id="setBtn">⚙ Settings</button></div></div></div>
+<div class="bar"><button type="button" id="homeBtn" data-k="th" aria-label="Home" title="Home" hidden>⌂ Home</button><h1>Arsenal Checklist</h1><span id="total"></span><div class="gbox"><input type="search" id="gsearch" placeholder="Search all items" aria-label="Search all items" autocomplete="off" spellcheck="false"></div><div class="actions"><button type="button" id="wheelBtn" data-k="tw">◎ Farm Wheel</button><div class="seg"><button type="button" id="expBtn" disabled title="Save your progress to a file">⇩ Export</button><button type="button" id="impBtn" disabled title="Load progress from a file">⇧ Import</button><input type="file" id="impFile" accept=".json,application/json" hidden><button type="button" id="setBtn">⚙ Settings</button></div></div></div>
 <nav id="tabs" aria-label="Categories"></nav>
 </div>
 <div id="ctl" class="panel">
 <div id="sub" class="chips" hidden></div>
-<div class="bar" id="tools"><input type="search" id="search" placeholder="Search name or place" aria-label="Search name or place"><div id="filters"></div><div class="key push"><span><i class="pip"></i>Missing</span><span><i class="pip p1"></i>Blueprint owned</span><span><i class="pip p2"></i>Crafted</span></div></div>
+<div class="bar" id="tools"><input type="search" id="search" placeholder="Filter this category" aria-label="Filter this category by name or place"><div id="filters"></div><div class="key push"><span><i class="pip"></i>Missing</span><span><i class="pip p1"></i>Blueprint owned</span><span><i class="pip p2"></i>Crafted</span></div></div>
 <div class="mut" id="hint"></div>
 </div>
 </div>
@@ -448,8 +458,9 @@ if(w.parts.length){const slots=el("div","","slots");w.parts.forEach((p,j)=>{cons
 if(r){const h=el("span","⚒","badge");h.style.color="var(--go)";h.title="Ready to craft";c.append(h)}
 return c}
 function closeMenu(){$("ctx").hidden=true;hideTip()}
-function menu(w,x,y,card,info){const s=get(w),state=s.o?(s.x?["Mastered","m"]:["Owned","o"]):can(w)?["Ready to craft","r"]:s.m?["Blueprint owned","b"]:["Not owned",""];
-openMenu({name:w.label||w.n,kick:TABS[tab]?.label,state},[
+const stateOf=w=>{const s=get(w);return s.o?(s.x?["Mastered","m"]:["Owned","o"]):can(w)?["Ready to craft","r"]:s.m?["Blueprint owned","b"]:["Not owned",""]};
+function menu(w,x,y,card,info,kick){const s=get(w),state=stateOf(w);
+openMenu({name:w.label||w.n,kick:kick||TABS[tab]?.label,state},[
 !s.o&&!w.direct&&["▣","Main blueprint",()=>s.m=s.m?0:1,!!s.m],
 s.o?["↺","Mark as not owned",()=>{s.o=0;s.x=0}]:["⚒",can(w)?"Craft":w.direct?"Mark as owned":"Craft / get directly",()=>s.o=1],
 ["♛","Mastered",s.x&&s.o?()=>s.x=0:()=>{s.o=1;s.x=1},!!(s.x&&s.o)],
@@ -462,7 +473,7 @@ const twice=l=>l.flatMap(w=>w.dbl?[w,w]:[w]);
 function stats(l){l=twice(l.filter(w=>!w.nc));const o=l.filter(w=>get(w).o);return{all:l.length,own:o.length,mas:o.filter(w=>get(w).x).length,prog:l.filter(w=>!get(w).o&&(get(w).m||get(w).p.some(v=>v))).length,ready:l.filter(can).length}}
 const pct=(a,b)=>b?Math.floor(a/b*1000)/10:0;
 function meter(st,label){const m=el("div","","meter"),a=el("i","","mo"),b=el("i","","mm");a.style.width=st.own/st.all*100+"%";b.style.width=st.mas/st.all*100+"%";m.append(a,b);m.setAttribute("role","img");m.setAttribute("aria-label",`${label}: ${st.own} of ${st.all} owned, ${st.mas} mastered`);return m}
-function go(i){tab=i;filter=0;kind="";vault=0;$("search").value="";history.replaceState(null,"","#"+(i===-2?"farm-wheel":TABS[i]?.id||"home"));render();$("scroll").scrollTop=0}
+function go(i){$("gsearch").value="";$("gres")&&($("gres").hidden=true);tab=i;filter=0;kind="";vault=0;$("search").value="";history.replaceState(null,"","#"+(i===-2?"farm-wheel":TABS[i]?.id||"home"));render();$("scroll").scrollTop=0}
 function ring(p,cls){const r=el("div","","ring "+cls);r.style.setProperty("--p",p);const t=el("div","","in");t.append(el("b",p+"%"));r.append(t);r.setAttribute("aria-hidden","true");return r}
 function home(){const all=stats(W),p=pct(all.own,all.all),hero=el("section","","hero"),side=el("div","","side"),nums=el("div","","nums");
 const big=ring(p,"main");big.firstChild.append(el("span","complete"));const full=st=>st.all>0&&st.own===st.all;if(full(all)){hero.classList.add("done");side.dataset.done=1}
@@ -475,7 +486,7 @@ const c=el("div","","count");c.append(el("b",st.own),el("span","/ "+st.all));
 b.append(el("h3",t.label),ring(pct(st.own,st.all),"small"),c,meter(st,t.label),el("span",`${st.mas} mastered`,"mut"),el("span","Open →","open"));if(full(st))b.append(el("span","✦ Complete","ribbon"));return b}));
 $("home").replaceChildren(hero,grid)}
 function tabsBar(){$("homeBtn").hidden=tab===-1;$("wheelBtn").setAttribute("aria-pressed",tab===-2);$("tabs").replaceChildren(...TABS.map((t,i)=>{const b=el("button","","",()=>go(i)),st=stats(t.items);b.disabled=false;b.dataset.k="t"+i;if(st.all&&st.own===st.all){b.classList.add("done");b.title=t.label+": complete"}b.setAttribute("aria-pressed",i===tab);b.style.setProperty("--done",st.own/st.all*100+"%");b.append(el("span",t.label),el("small",`${st.own}/${st.all}`),el("i",""));return b}))}
-function render(){document.querySelector("#top h1").textContent=TABS[tab]?.label||"Arsenal Checklist";closeMenu();tabsBar();const isHome=tab===-1,isWheel=tab===-2;$("wheelPage").hidden=!isWheel;for(const id of ["home"])$(id).hidden=!isHome;for(const id of ["list","tools","hint","total","tabs","ctl"])$(id).hidden=isHome;
+function render(){if($("gres")&&!$("gres").hidden)queueMicrotask(()=>$("gsearch").oninput&&gDraw());document.querySelector("#top h1").textContent=TABS[tab]?.label||"Arsenal Checklist";closeMenu();tabsBar();const isHome=tab===-1,isWheel=tab===-2;$("wheelPage").hidden=!isWheel;for(const id of ["home"])$(id).hidden=!isHome;for(const id of ["list","tools","hint","total","tabs","ctl"])$(id).hidden=isHome;
 const id=tab<0?"":TABS[tab].id,pn=$("pnote");pn.hidden=id!=="warframes"&&id!=="weapons";
 if(!pn.hidden){const b=el("button","Open Primes →","",()=>go(TABS.findIndex(t=>t.id==="prime")));b.disabled=false;b.dataset.k="pn";pn.replaceChildren(el("span",id==="warframes"?"✦ Prime Warframes are not listed here. You'll find them in the Primes tab.":"✦ Prime weapons are listed in the Primes tab. Only Galariak Prime, Sagek Prime and War Prime also appear here."),b)}
 if(isWheel){for(const i of ["home","list","tools","hint","total","ctl","empty","sub"])$(i).hidden=true;renderWheel();return}
@@ -505,6 +516,24 @@ else if(Array.isArray(j?.items)){const add=okWheel(j.items.map(i=>({n:i?.n,note:
 else throw 0;$("imp").showModal()}catch{say("That file is not an Arsenal Checklist or wheel export.")}};
 $("impYes").onclick=()=>{if(!pending)return;const msg=pending();pending=null;$("imp").close();save();render();say(msg)};
 $("search").oninput=render;
+const gq=$("gsearch"),gres=document.createElement("div");gres.id="gres";gres.hidden=true;document.body.append(gres);
+let gAt=0,gHits=[];
+const gClose=()=>gres.hidden=true;
+function gPlace(){const r=gq.getBoundingClientRect();gres.style.top=r.bottom+8+"px";gres.style.left=Math.max(12,Math.min(r.right-gres.offsetWidth,innerWidth-gres.offsetWidth-12))+"px"}
+function gMark(scroll){gres.querySelectorAll("button").forEach((b,i)=>{b.classList.toggle("on",i===gAt);if(i===gAt&&scroll)b.scrollIntoView({block:"nearest"})})}
+function gDraw(){const q=gq.value.trim().toLowerCase();if(!q){gClose();return}
+const seen=new Set(),all=[];TABS.forEach(t=>t.items.forEach(w=>{const n=(w.label||w.n).toLowerCase();if(!seen.has(w.n)&&n.includes(q)){seen.add(w.n);all.push({w,t,rank:n===q?0:n.startsWith(q)?1:2})}}));
+const top=[...all].sort((a,b)=>a.rank-b.rank).slice(0,60),list=el("div","","glist");gHits=[];
+for(const t of TABS){const group=top.filter(h=>h.t===t);if(!group.length)continue;list.append(el("div",t.label,"kicker"));
+for(const{w}of group){const state=stateOf(w),b=el("button",""),i=gHits.length,info=()=>card(w).querySelector(".title").click();b.append(el("b",w.label||w.n),el("em",state[0],state[1]));
+b.onclick=()=>{gAt=i;gMark();info()};b.oncontextmenu=e=>{e.preventDefault();if(!ready)return;gAt=i;gMark();menu(w,e.clientX,e.clientY,b,info,t.label)};list.append(b);gHits.push(b)}}
+if(!all.length)list.append(el("div","No item with that name.","mut gfoot"));
+const keep=gres.querySelector(".glist")?.scrollTop||0;gres.replaceChildren(list,el("div",(all.length>top.length?`${all.length-top.length} more, keep typing · `:"")+"Click: where to get · Right-click: all actions","mut gfoot"));gres.hidden=false;gPlace();list.scrollTop=keep;gAt=Math.min(gAt,Math.max(0,gHits.length-1));gMark()}
+gq.oninput=()=>{gAt=0;gres.replaceChildren();gDraw()};gq.onfocus=gDraw;gq.onclick=()=>{if(gres.hidden)gDraw()};
+gq.onkeydown=e=>{if(e.key==="Escape"){e.preventDefault();if(gres.hidden)gq.value="";gClose();return}if(gres.hidden||!gHits.length)return;
+if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();gAt=(gAt+(e.key==="ArrowDown"?1:-1)+gHits.length)%gHits.length;gMark(true)}else if(e.key==="Enter"){e.preventDefault();gHits[gAt].click()}};
+addEventListener("pointerdown",e=>{if(!e.target.closest?.("#gres,#gsearch,#ctx,dialog"))gClose()});
+addEventListener("resize",()=>{if(!gres.hidden)gPlace()});
 $("homeBtn").onclick=()=>go(-1);
 $("top").addEventListener("wheel",e=>{if(!e.ctrlKey)$("scroll").scrollBy(0,e.deltaY)},{passive:true});
 addEventListener("hashchange",()=>{tab=tabFromHash();filter=0;kind="";vault=0;render()});
