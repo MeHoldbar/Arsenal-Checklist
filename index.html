@@ -364,6 +364,7 @@ textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--
 #top:has(#tabs button.done[aria-pressed=true]) #total::before{content:"✦ Completed ✦";font:800 12.5px 'Chakra Petch',sans-serif;text-transform:uppercase;letter-spacing:.14em;color:#2c1d02}
 #top:has(#tabs button.done[aria-pressed=true]) #total::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,#ffffff80 50%,transparent 62%);animation:shine 6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){#top #total::after{animation:none!important;opacity:0}}
+#scroll:has(#wheelPage:not([hidden])) .legal{display:none}
 </style>
 </head>
 <body>
@@ -388,9 +389,9 @@ textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--
 <div class="wRight"><section id="wNow" aria-live="polite"></section><div class="row wBar"><h2>Farm List</h2><button type="button" id="wClear" hidden>Clear completed</button><button type="button" id="wAdd">+ Custom farm</button></div><div class="mut" id="wEmpty">No farms yet. Right-click an item or one of its parts and choose “Add to wheel”.</div><ul id="wList"></ul></div></div>
 <div id="list"></div>
 <div class="mut" id="empty" hidden>Nothing matches this search and filter.</div>
+<p class="legal" style="margin:10px 0 0;text-align:center;font-size:11px;opacity:.55">Unofficial fan project. Warframe and its icons are property of Digital Extremes Ltd.</p>
 </div></div>
 </main>
-<p style="margin:32px 16px 12px;text-align:center;font-size:11px;opacity:.55">Unofficial fan project. Warframe and its icons are property of Digital Extremes Ltd.</p>
 <dialog id="info" tabindex="-1" autofocus><h3 id="infoName"></h3><div id="infoText"></div><div id="infoCost"></div><div id="infoUse" hidden></div></dialog>
 <dialog id="set"><h3>Settings</h3><label id="darkRow"><span><b>Dark mode</b><small>Works with every color</small></span><input type="checkbox" role="switch" id="darkSw"></label><div id="themes"></div><div class="row"><button type="button" id="bgPick">Upload your own background</button><button type="button" id="soundBtn"></button><button type="button" id="bgDel" hidden>Remove background</button><input type="file" id="bgFile" accept="image/*" hidden></div><div class="mut c" id="bgMsg">Your image is stored only in this browser.</div><button type="button" data-close>Close</button></dialog>
 <dialog id="imp"><h3>Import progress</h3><div id="impText" class="c"></div><div class="row"><button type="button" id="impYes">Replace my progress</button><button type="button" data-close>Cancel</button></div></dialog>
