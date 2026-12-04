@@ -29,7 +29,7 @@ button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid
 #filters{display:flex;flex-wrap:wrap;gap:3px}
 #filters button{background:transparent;border-color:transparent;color:var(--mut);padding:4px 9px}
 #filters button[aria-pressed=true]{background:var(--panel);border-color:var(--acc);color:var(--fg)}
-#editBtn[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--on);font-weight:700}
+
 #total{font:700 14px 'Chakra Petch',sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
 .key{display:flex;gap:12px;align-items:center;font-size:12px;color:var(--mut)}.key span{display:flex;gap:5px;align-items:center}
 #list{columns:4;column-gap:14px}
@@ -62,8 +62,8 @@ button{cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid
 .card:hover .slots,.card:has(:focus-visible) .slots{display:flex}
 .card:hover .act,.card:has(:focus-visible) .act{display:inline-block}
 .card:hover .prog,.card:has(:focus-visible) .prog{display:none}
-.editing .card{border-block-color:color-mix(in srgb,var(--gold) 28%,transparent);border-right-color:color-mix(in srgb,var(--gold) 28%,transparent)}
-.editing .card button:not(:disabled):hover{filter:brightness(1.3)}
+
+
 #empty{padding:30px;text-align:center}
 dialog{width:min(440px,calc(100% - 32px));color:var(--fg);background:var(--panel);border:1px solid var(--gold);border-radius:10px;padding:20px}
 dialog[open]{display:flex;flex-direction:column;gap:14px}dialog::backdrop{background:#02050cbb;backdrop-filter:blur(3px)}
@@ -163,12 +163,12 @@ main{max-width:none;margin:0;padding:0;height:100vh;height:100dvh;display:flex;f
 #homeBtn:not([hidden])+h1{padding-left:14px;border-left:1px solid var(--line)}
 .actions{align-items:center;gap:12px}
 .actions button{height:36px;padding:0 15px;font-weight:600;font-size:13.5px}
-#editBtn{border-radius:8px;border-color:var(--gold);color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
-#editBtn[aria-pressed=true]{color:var(--on);background:var(--gold)}
+
+
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
 .seg button{border:0;border-radius:0;background:none;height:34px}.seg button+input+button,.seg button+button{border-left:1px solid var(--line)}
 .seg button:not(:disabled):hover{background:color-mix(in srgb,var(--gold) 18%,transparent)}.seg button:focus-visible{outline-offset:-3px}
-#homeBtn:hover,#editBtn:not(:disabled):hover{filter:brightness(1.12)}
+#homeBtn:hover{filter:brightness(1.12)}
 #tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;padding-top:11px;border-top:1px solid var(--line)}
 @media (max-width:1100px){#tabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
 #tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 9px;border-radius:8px;background:color-mix(in srgb,var(--panel) 65%,transparent)}
@@ -365,6 +365,20 @@ textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--
 #top:has(#tabs button.done[aria-pressed=true]) #total::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 38%,#ffffff80 50%,transparent 62%);animation:shine 6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){#top #total::after{animation:none!important;opacity:0}}
 #scroll:has(#wheelPage:not([hidden])) .legal{display:none}
+.slots button.slot{cursor:pointer;font-family:inherit}.slots button.slot:hover:not(:disabled){filter:brightness(1.25);border-color:var(--gold)}.slots{cursor:default}
+#ctx{min-width:252px;max-width:300px;padding:0 6px 6px;border-radius:14px;overflow:hidden;box-shadow:0 18px 46px #0000008c,0 0 24px color-mix(in srgb,var(--gold) 22%,transparent)}
+#ctx:not([hidden]){animation:pop .12s ease-out}
+#ctx .mhead{display:flex;flex-direction:column;align-items:center;gap:3px;margin:0 -6px 6px;padding:12px 16px 11px;text-align:center;border-bottom:1px solid color-mix(in srgb,var(--gold) 55%,transparent);background:radial-gradient(120% 100% at 50% 0,color-mix(in srgb,var(--gold) 30%,transparent),transparent 75%),color-mix(in srgb,var(--acc) 7%,var(--panel))}
+#ctx .mkick{font:600 10px 'Chakra Petch',sans-serif;letter-spacing:.24em;text-transform:uppercase;color:var(--acc)}
+#ctx .mhead b{font:700 18px/1.2 'Chakra Petch',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--gold);overflow-wrap:anywhere}
+#ctx .mstate{margin-top:3px;padding:1px 10px;border-radius:999px;border:1px solid var(--line);font-size:11px;font-weight:600;color:var(--mut)}
+#ctx .mstate.o,#ctx .mstate.b{color:var(--acc);border-color:var(--acc)}#ctx .mstate.m{color:var(--on);background:var(--gold);border-color:var(--gold)}#ctx .mstate.r{color:var(--go);border-color:var(--go)}
+#ctx button{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:8px;font-weight:600;font-size:13.5px}
+#ctx button i{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:7px;font-style:normal;font-size:14px;color:var(--gold);background:color-mix(in srgb,var(--gold) 13%,transparent);border:1px solid color-mix(in srgb,var(--gold) 30%,transparent)}
+#ctx button span{flex:1;text-align:left}#ctx button em{flex:none;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--line);font:800 11px/1 sans-serif}
+#ctx button[aria-checked=true]{background:color-mix(in srgb,var(--gold) 12%,transparent)}#ctx button[aria-checked=true] em{background:var(--gold);border-color:var(--gold);color:var(--on)}
+#ctx button:hover,#ctx button:focus-visible{background:color-mix(in srgb,var(--acc) 20%,transparent)}#ctx hr{border:0;border-top:1px solid var(--line);margin:5px 4px}
+.slots button.slot{border-radius:3px}.slots button.slot:not(.long){padding:0;min-width:0}.slots button.slot.long{padding-block:0}
 </style>
 </head>
 <body>
@@ -372,7 +386,7 @@ textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--
 <main>
 <div id="top">
 <div id="head" class="panel">
-<div class="bar"><button type="button" id="homeBtn" data-k="th" aria-label="Home" title="Home" hidden>⌂ Home</button><h1>Arsenal Checklist</h1><span id="total"></span><div class="actions push"><button type="button" id="wheelBtn" data-k="tw">◎ Farm Wheel</button><button type="button" id="editBtn" aria-pressed="false">✎ Edit arsenal</button><div class="seg"><button type="button" id="expBtn" disabled title="Save your progress to a file">⇩ Export</button><button type="button" id="impBtn" disabled title="Load progress from a file">⇧ Import</button><input type="file" id="impFile" accept=".json,application/json" hidden><button type="button" id="setBtn">⚙ Settings</button></div></div></div>
+<div class="bar"><button type="button" id="homeBtn" data-k="th" aria-label="Home" title="Home" hidden>⌂ Home</button><h1>Arsenal Checklist</h1><span id="total"></span><div class="actions push"><button type="button" id="wheelBtn" data-k="tw">◎ Farm Wheel</button><div class="seg"><button type="button" id="expBtn" disabled title="Save your progress to a file">⇩ Export</button><button type="button" id="impBtn" disabled title="Load progress from a file">⇧ Import</button><input type="file" id="impFile" accept=".json,application/json" hidden><button type="button" id="setBtn">⚙ Settings</button></div></div></div>
 <nav id="tabs" aria-label="Categories"></nav>
 </div>
 <div id="ctl" class="panel">
@@ -410,13 +424,12 @@ const USE={"Akbolto":[["Akjagara",1]],"Akstiletto":[["Aksomati",1],["Sarpa",1]],
 const need=n=>(USE[n]||[]).reduce((a,[c,k])=>a+(S[c]?.o?0:k),0);
 const tabFromHash=()=>/^#(farm|target)-wheel$/.test(location.hash)?-2:TABS.findIndex(t=>"#"+t.id===location.hash);
 let tab=tabFromHash(),kind="",vault=0;
-let S={},ready=false,doc=null,busy=false,dirty=false,editing=false;
+let S={},ready=false,doc=null,busy=false,dirty=false;
 const $=i=>document.getElementById(i);
 const get=w=>S[w.n]??={m:0,p:w.parts.map(()=>0),o:0,x:0,f:0};
 function el(t,x,c,f){const e=document.createElement(t);e.textContent=x;if(c)e.className=c;if(t==="button")e.type="button";if(f){e.onclick=f;e.disabled=!ready}return e}
 async function flush(){if(!doc||busy)return;busy=true;while(dirty){dirty=false;try{await doc.set(JSON.parse(JSON.stringify({s:S,wheel:WH})))}catch{$("msg").textContent="Could not save your last change to your account."}}busy=false}
 function save(){try{localStorage.setItem("arsenal",JSON.stringify(S));localStorage.setItem("arsenalWheel",JSON.stringify(WH))}catch{}dirty=true;flush()}
-function act(f){if(!editing)return;f();save();render()}
 const can=w=>{const s=get(w);return !s.o&&!w.direct&&s.m===1&&s.p.every(v=>v===2)};
 const FILTERS=[["All",()=>true],["Not owned",w=>!get(w).o],["Owned",w=>get(w).o],["Not mastered",w=>get(w).o&&!get(w).x],["♥ Favorites",w=>get(w).f]];
 let filter=0;
@@ -427,18 +440,21 @@ const info=()=>{$("infoName").textContent=w.label||w.n;{const src=w.src||"No sou
 if(u){const total=u.reduce((a,[,k])=>a+k,0),left=need(w.n),list=el("ul","");list.append(...u.map(([n,k])=>el("li",`${n} ×${k}${S[n]?.o?" (already owned)":""}`,S[n]?.o?"done":"")));box.replaceChildren(el("b","Also used for crafting"),list,el("div",`${u.length} ${u.length>1?"recipes":"recipe"}, ${total} ${total>1?"copies":"copy"} in total. ${left?`${left} still needed.`:"You own all of these already."}`,"mut"))}
 $("info").showModal();$("info").focus();$("info").scrollTop=0};
 const marks=()=>{const left=need(w.n);if(left){const b=el("span",`! ×${left}`,"need"),t=`Also needed for crafting: ${USE[w.n].filter(([n])=>!S[n]?.o).map(([n,k])=>`${n} ×${k}`).join(", ")}`;b.title=t;b.setAttribute("aria-label",t);c.append(b)}if(s.f){const h=el("span","♥","fav");h.setAttribute("aria-label","Favorite");c.append(h)}};
-c.oncontextmenu=e=>{if(!ready)return;e.preventDefault();menu(w,e.clientX,e.clientY,c)};
-const mini=(txt,k,label,f,cls="")=>key(el("button",txt,"act "+cls,f),k,label);
-if(s.o){const b=el("span",s.x?"♛":"✓","badge");b.title=s.x?"Mastered":"Owned";c.append(b,el("button",w.label||w.n,"title",editing?null:info));marks()}
-else{c.append(key(el("button",w.label||w.n,"title",editing?()=>act(()=>w.direct?s.o=1:s.m=s.m?0:1):info),w.n+"m",editing?(w.direct?`${w.n}: mark as owned`:`${w.n} main blueprint: ${s.m?"owned":"missing"}`):`${w.n}: show where to get it`));marks()}
+c.oncontextmenu=e=>{if(!ready)return;e.preventDefault();menu(w,e.clientX,e.clientY,c,info)};
+if(s.o){const b=el("span",s.x?"♛":"✓","badge");b.title=s.x?"Mastered":"Owned";c.append(b,el("button",w.label||w.n,"title",info));marks()}
+else{c.append(key(el("button",w.label||w.n,"title",info),w.n+"m",`${w.n}: show where to get it`));marks()}
 if(w.parts.length&&!s.o){const g=el("div","","prog"),n=s.p.filter(v=>v).length,label=`${n} of ${w.parts.length} parts obtained, ${s.p.filter(v=>v===2).length} crafted`;g.setAttribute("role","img");g.setAttribute("aria-label",label);g.append(el("b",`${n}/${w.parts.length}`),...s.p.map(v=>el("i","","pip p"+v)));c.append(g)}
-if(w.parts.length){const slots=el("div","","slots");w.parts.forEach((p,j)=>{const bind=n=>{n.oncontextmenu=e=>{if(!ready)return;e.preventDefault();e.stopPropagation();partMenu(w,j,e.clientX,e.clientY,n)}};const one=w.bin?.includes(j),v=s.o?2:s.p[j],label=`${w.n} ${p}: ${one?(v?"owned":"missing"):words[v]}`;
-if(editing&&!s.o){const b=key(el("button",p,"slot s"+v+(p.includes(" P.")?" long":""),()=>act(()=>s.p[j]=one?(v?0:2):(v+1)%3)),w.n+j,label);b.title="";bind(b);slots.append(b)}else{const d=el("div",p,"slot s"+v+(p.includes(" P.")?" long":""));d.setAttribute("aria-label",label);bind(d);slots.append(d)}});c.append(slots)}
-if(r){if(editing){const h=mini("⚒",w.n+"c",`Craft ${w.n}`,()=>act(()=>s.o=1),"go");c.append(h)}else{const h=el("span","⚒","badge");h.style.color="var(--go)";h.title="Ready to craft";c.append(h)}}
-if(s.o&&editing)c.append(mini(s.x?"★":"☆",w.n+"x",`${w.n}: mastered`,()=>act(()=>s.x=s.x?0:1)),mini("↺",w.n+"r",`${w.n}: mark as not owned`,()=>act(()=>{s.o=0;s.x=0})));
+if(w.parts.length){const slots=el("div","","slots");w.parts.forEach((p,j)=>{const one=w.bin?.includes(j),v=s.o?2:s.p[j],label=`${w.n} ${p}: ${one?(v?"owned":"missing"):words[v]}`,b=el("button",p,"slot s"+v+(p.includes(" P.")?" long":""));b.disabled=!ready;b.dataset.k=w.n+j;b.setAttribute("aria-label",label);b.setAttribute("aria-haspopup","menu");b.onclick=b.oncontextmenu=e=>{if(!ready)return;e.preventDefault();e.stopPropagation();partMenu(w,j,e.clientX,e.clientY,b)};slots.append(b)});c.append(slots)}
+if(r){const h=el("span","⚒","badge");h.style.color="var(--go)";h.title="Ready to craft";c.append(h)}
 return c}
 function closeMenu(){$("ctx").hidden=true;hideTip()}
-function menu(w,x,y,card){const s=get(w);openMenu(w.label||w.n,[s.o?["↺ Mark as not owned",()=>{s.o=0;s.x=0}]:["⚒ Craft / get directly",()=>s.o=1],[s.x&&s.o?"♕ Remove mastery":"♛ Mark as mastered",s.x&&s.o?()=>s.x=0:()=>{s.o=1;s.x=1}],[s.f?"♡ Remove from favorites":"♥ Add to favorites",()=>s.f=s.f?0:1],wheelItem(w,null)],x,y,card)}
+function menu(w,x,y,card,info){const s=get(w),state=s.o?(s.x?["Mastered","m"]:["Owned","o"]):can(w)?["Ready to craft","r"]:s.m?["Blueprint owned","b"]:["Not owned",""];
+openMenu({name:w.label||w.n,kick:TABS[tab]?.label,state},[
+!s.o&&!w.direct&&["▣","Main blueprint",()=>s.m=s.m?0:1,!!s.m],
+s.o?["↺","Mark as not owned",()=>{s.o=0;s.x=0}]:["⚒",can(w)?"Craft":w.direct?"Mark as owned":"Craft / get directly",()=>s.o=1],
+["♛","Mastered",s.x&&s.o?()=>s.x=0:()=>{s.o=1;s.x=1},!!(s.x&&s.o)],
+"-",["♥","Favorite",()=>s.f=s.f?0:1,!!s.f],wheelEntry(w,null),["ⓘ","Where to get",info]],x,y,card)}
+const wheelEntry=(w,j)=>{const[t,f]=wheelItem(w,j);return["◎",t.replace(/^◎\s*/,""),f]};
 addEventListener("pointerdown",e=>{if(!$("ctx").contains(e.target))closeMenu()});
 addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 addEventListener("scroll",closeMenu,{passive:true,capture:true});addEventListener("resize",closeMenu);
@@ -459,23 +475,21 @@ const c=el("div","","count");c.append(el("b",st.own),el("span","/ "+st.all));
 b.append(el("h3",t.label),ring(pct(st.own,st.all),"small"),c,meter(st,t.label),el("span",`${st.mas} mastered`,"mut"),el("span","Open →","open"));if(full(st))b.append(el("span","✦ Complete","ribbon"));return b}));
 $("home").replaceChildren(hero,grid)}
 function tabsBar(){$("homeBtn").hidden=tab===-1;$("wheelBtn").setAttribute("aria-pressed",tab===-2);$("tabs").replaceChildren(...TABS.map((t,i)=>{const b=el("button","","",()=>go(i)),st=stats(t.items);b.disabled=false;b.dataset.k="t"+i;if(st.all&&st.own===st.all){b.classList.add("done");b.title=t.label+": complete"}b.setAttribute("aria-pressed",i===tab);b.style.setProperty("--done",st.own/st.all*100+"%");b.append(el("span",t.label),el("small",`${st.own}/${st.all}`),el("i",""));return b}))}
-function render(){document.querySelector("#top h1").textContent=TABS[tab]?.label||"Arsenal Checklist";closeMenu();tabsBar();const isHome=tab===-1,isWheel=tab===-2;$("wheelPage").hidden=!isWheel;for(const id of ["home"])$(id).hidden=!isHome;for(const id of ["list","tools","hint","total","editBtn","tabs","ctl"])$(id).hidden=isHome;
+function render(){document.querySelector("#top h1").textContent=TABS[tab]?.label||"Arsenal Checklist";closeMenu();tabsBar();const isHome=tab===-1,isWheel=tab===-2;$("wheelPage").hidden=!isWheel;for(const id of ["home"])$(id).hidden=!isHome;for(const id of ["list","tools","hint","total","tabs","ctl"])$(id).hidden=isHome;
 const id=tab<0?"":TABS[tab].id,pn=$("pnote");pn.hidden=id!=="warframes"&&id!=="weapons";
 if(!pn.hidden){const b=el("button","Open Primes →","",()=>go(TABS.findIndex(t=>t.id==="prime")));b.disabled=false;b.dataset.k="pn";pn.replaceChildren(el("span",id==="warframes"?"✦ Prime Warframes are not listed here. You'll find them in the Primes tab.":"✦ Prime weapons are listed in the Primes tab. Only Galariak Prime, Sagek Prime and War Prime also appear here."),b)}
-if(isWheel){editing=false;for(const i of ["home","list","tools","hint","total","editBtn","ctl","empty","sub"])$(i).hidden=true;renderWheel();return}
-if(isHome){editing=false;$("sub").hidden=true;$("empty").hidden=true;home();return}
+if(isWheel){for(const i of ["home","list","tools","hint","total","ctl","empty","sub"])$(i).hidden=true;renderWheel();return}
+if(isHome){$("sub").hidden=true;$("empty").hidden=true;home();return}
 const open=document.activeElement?.dataset?.k,q=$("search").value.trim().toLowerCase(),types=[...new Set(TABS[tab].cats.map(c=>c.t).filter(Boolean))],vOk=w=>!types.length||!vault||(vault===1?!w.v:!!w.v),T=TABS[tab].cats.filter(c=>!kind||c.t===kind).flatMap(c=>c.items).filter((w,i,a)=>a.findIndex(z=>z.n===w.n)===i).filter(vOk);
 const chip=(label,on,k,f)=>{const b=el("button",label,"",()=>{f();render()});b.dataset.k=k;b.setAttribute("aria-pressed",on);return b};
 $("sub").hidden=!types.length;
 if(types.length)$("sub").replaceChildren(...["",...types].map((t,i)=>chip(t||"All types",kind===t,"y"+i,()=>kind=t)),el("span","","sep"),...["Any status","Not vaulted","Vaulted"].map((t,i)=>chip(t,vault===i,"v"+i,()=>vault=i)));
-$("list").className=editing?"editing":"";
 $("list").replaceChildren(...TABS[tab].cats.filter(c=>!kind||c.t===kind).flatMap(cat=>{const hit=(cat.n+" "+cat.sub).toLowerCase().includes(q),shown=cat.items.filter(w=>FILTERS[filter][1](w)&&vOk(w)&&(!q||hit||(w.label||w.n).toLowerCase().includes(q)));if(!shown.length)return[];
 const n=cat.items.filter(w=>get(w).o).length,sec=el("section","",cat.wide?"cat wide":"cat"),h=el("div","","chead");h.title=(cat.n+" "+cat.sub).trim();h.append(el("h2",cat.n),el("span",cat.sub,"mut"),el("strong",`${n}/${cat.items.length}`));sec.append(h,...shown.map(card));return[sec]}));
 $("empty").hidden=$("list").childElementCount>0;
 $("filters").replaceChildren(...FILTERS.map(([name,f],i)=>{const b=el("button",i?`${name} ${twice(T).filter(f).length}`:name,"",()=>{filter=i;render()});b.dataset.k="f"+i;b.setAttribute("aria-pressed",i===filter);return b}));
 {const st=stats(T);$("total").textContent=`${st.own} / ${st.all} owned · ${st.mas} mastered`}
-$("editBtn").textContent=editing?"✓ Done editing":"✎ Edit arsenal";$("editBtn").setAttribute("aria-pressed",editing);$("editBtn").disabled=!ready;
-$("hint").textContent=editing?"Editing: click a name for the main blueprint, a box for a part (missing → blueprint → crafted; parts that need no crafting of their own are just missing or crafted), ⚒ to craft. In vendor, Lich and reward lists, clicking a name marks it owned.":"Hover an item to see its parts. Click its name to see where to get it, right-click the item or one of its parts for quick actions. A colored left edge means you have the main blueprint. “! ×2” means 2 copies are needed for other crafts.";
+$("hint").textContent="Click an item name to see where to get it. Right-click an item for all actions; click or right-click a part to set its status. A colored left edge means you have the main blueprint. “! ×2” means 2 copies are needed for other crafts.";
 if(open)document.querySelector(`[data-k="${open}"]`)?.focus({preventScroll:true})}
 let downloads=null,pending=null;
 let sayTimer;
@@ -494,7 +508,6 @@ $("search").oninput=render;
 $("homeBtn").onclick=()=>go(-1);
 $("top").addEventListener("wheel",e=>{if(!e.ctrlKey)$("scroll").scrollBy(0,e.deltaY)},{passive:true});
 addEventListener("hashchange",()=>{tab=tabFromHash();filter=0;kind="";vault=0;render()});
-$("editBtn").onclick=()=>{editing=!editing;render()};
 $("setBtn").onclick=()=>$("set").showModal();
 document.querySelectorAll("dialog").forEach(d=>{d.addEventListener("close",hideTip);d.onclick=e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}});
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
@@ -548,11 +561,12 @@ const tDone=t=>!!t.done||tAuto(t);
 const pool=()=>WH.filter(t=>!tDone(t)&&!t.hide);
 const findT=(n,part)=>WH.find(t=>t.n===n&&t.part===part);
 function wheelItem(w,part){const t=findT(w.n,part);if(t)return tDone(t)?["◎ Add to wheel again",()=>farmAgain(t)]:["◎ Remove from wheel",()=>WH=WH.filter(x=>x!==t)];return["◎ Add to wheel",()=>WH.push({n:w.n,part,note:w.src||"",hide:0,done:0,...(has(w,part)?{again:1}:{})})]}
-function openMenu(title,entries,x,y,anchor){const m=$("ctx");m.replaceChildren(el("div",title,"mut"),...entries.filter(Boolean).map(([t,f])=>{const b=el("button",t,"",()=>{closeMenu();f();save();render()});b.setAttribute("role","menuitem");return b}));
+function openMenu(head,entries,x,y,anchor){const m=$("ctx"),h=el("div","","mhead");h.append(el("span",head.kick||"","mkick"),el("b",head.name),el("span",head.state[0],"mstate "+head.state[1]));
+m.replaceChildren(h,...entries.filter(Boolean).map(x=>{if(x==="-")return el("hr","");const[icon,t,f,on]=x,b=el("button","","",()=>{closeMenu();f();save();render()});b.disabled=false;b.append(el("i",icon),el("span",t));if(on!==undefined){b.append(el("em",on?"✓":""));b.setAttribute("role","menuitemcheckbox");b.setAttribute("aria-checked",on)}else b.setAttribute("role","menuitem");return b}));
 m.hidden=false;if(!x&&!y){const r=anchor.getBoundingClientRect();x=r.left+20;y=r.bottom}
 m.style.left=Math.max(8,Math.min(x,innerWidth-m.offsetWidth-8))+"px";m.style.top=Math.max(8,Math.min(y,innerHeight-m.offsetHeight-8))+"px";m.querySelector("button")?.focus({preventScroll:true})}
-function partMenu(w,j,x,y,anchor){const s=get(w),one=w.bin?.includes(j),v=s.p[j],set=n=>()=>s.p[j]=n;
-openMenu(`${w.n} · ${w.parts[j]}`,s.o?[wheelItem(w,j)]:[v!==2&&["⚒ Craft / get directly",set(2)],!one&&v!==1&&["▣ Mark blueprint owned",set(1)],v!==0&&["↺ Mark as missing",set(0)],wheelItem(w,j)],x,y,anchor)}
+function partMenu(w,j,x,y,anchor){const s=get(w),one=w.bin?.includes(j),v=s.o?2:s.p[j],name=w.parts[j],set=n=>()=>s.p[j]=n,opt=(i,t,n)=>[i,t,set(n),v===n];
+openMenu({name,kick:w.label||w.n,state:s.o?["Item owned","o"]:v===2?[one?"Owned":"Crafted","o"]:v===1?["Blueprint owned","b"]:["Missing",""]},[...(s.o?[]:one?[opt("□","Missing",0),opt("■","Owned",2),"-"]:[opt("□","Missing",0),opt("▣","Blueprint owned",1),opt("■","Crafted",2),"-"]),wheelEntry(w,j)],x,y,anchor)}
 function mix(hex,to,k){const p=h=>{h=h.trim().replace("#","");if(h.length===3)h=[...h].map(c=>c+c).join("");return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};const a=p(hex),b=p(to);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join(",")})`}
 function drawWheel(){const cv=$("wCanvas"),c=cv.getContext("2d"),p=pool(),R=440,tau=2*Math.PI,css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue("--"+k).trim(),G=v("gold"),A=v("acc");
 c.clearRect(0,0,880,880);c.save();c.translate(R,R);
