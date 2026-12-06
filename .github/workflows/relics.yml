@@ -1,0 +1,23 @@
+name: Update relic prices
+on:
+  schedule:
+    - cron: "43 2 * * *"     # once a day
+  workflow_dispatch:          # lets you press "Run workflow" by hand
+permissions:
+  contents: write
+jobs:
+  relics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/fetch_relics.py
+      - name: Save relics.json
+        run: |
+          git config user.name "price bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add relics.json
+          git diff --staged --quiet || (git commit -m "Update relic prices" && git push)
