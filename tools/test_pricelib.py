@@ -16,6 +16,8 @@ def check(name, got, want):
 # steady sales: fine, no level
 r = from_sales([(d(1), 15, 20.0), (d(2), 15, 22.0), (d(3), 15, 26.0)], T)
 check("healthy price has no range", ("range" in r, r["level"]), (False, 0))
+r = from_sales([(d(1), 4, 100.0), (d(2), 4, 104.0), (d(3), 4, 110.0)], T)
+check("104-110 is just one number", (r["level"], "range" in r), (0, False))
 check("steady", from_sales([(d(1), 12, 5.0), (d(2), 10, 5.0)], T), {"p": 5.0, "level": 0})
 # scattered daily prices: unsure with a range
 r = from_sales([(d(1), 12, 3.0), (d(2), 10, 9.0), (d(3), 12, 6.0)], T)
