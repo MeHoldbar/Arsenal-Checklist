@@ -5,23 +5,22 @@ To price a new kind of item, write a small script like fetch_relics.py: make a J
 Nothing else needs to change: the site reads every price file the same way.
 
 What a price file contains (all keys are item names):
-  p : the price in platinum (the weighted median of what the item really sold for)
-  u : how much to trust it. Missing = fine. 1 = unsure (orange !), 2 = very unsure (red !, the site shows no price)
-  r : [low, high] range: the middle half of the daily sale prices. Given when the price is unsure (level 1),
-      and also for a narrow range (3 platinum or less) that is not unsure at all. Plain when level is missing.
+  p : the price in platinum
+  u : how much to trust it. Missing = fine (almost every price). 1 = unsure (orange !), 2 = very unsure (red ?, the site shows no price)
 
-How a price is made (estimate):
-  1. Sales first. Windows count back from TODAY (never from the last sale): 7 days with at least 10 sales,
-     else 30 days with at least 20, else 90 days with at least 20. A single day counts for at most `cap` sales.
-     Level 1 when the window is longer than 7 days, has fewer than 20 sales, or the daily prices are scattered,
-     except that in a 7 day window a range of 3 platinum or less is shown plain (no level).
-     A window whose newest sale is older than 30 days is not used.
-  2. No usable sales: the cheapest sell orders of players who are online or in game.
-     Level 2 when fewer than 5 sales happened in 90 days, or the asking price is under a third of past sales.
-     Otherwise level 1. An asking price above median * 1.5 + 3 platinum is ignored (nobody buys at that price: 1p -> 4p is fine, 30p -> 90p is not): the price
-     comes from the past sales instead (level 1, or 2 when they are older than 30 days).
-     The price never goes above the highest price the item really sold for in 90 days.
-  3. Nobody is selling either: the old price is kept, and it becomes level 2 when the last sale is older than 30 days.
+How a part price is made (from_sales_adaptive, then the checks below):
+  1. Sales first. The window starts at 3 days and grows day by day until 15 sales are inside (never more than 90 days).
+     A busy item is simply "the price now"; a slow item looks back as far as it must. Windows count back from TODAY.
+  2. Daily prices more than 50% (plus 3 platinum) away from the middle are dropped; the rest are averaged and newer
+     days count more (a sale 14 days old counts half). One odd sale cannot move the price.
+  3. Colour is rare. Clear (no colour) whenever 15 sales were found. Fewer than 15 sales even in 90 days: the
+     cheapest live asks are checked: they agree (within 50% or 3 platinum) = clear, they disagree or nobody is
+     selling = orange (1).
+  4. Fewer than 5 sales in 90 days, or the newest sale older than 30 days: the cheapest live asks of players who are
+     online or in game decide (from_asks): level 1 or, with almost no history, 2 (red, no price shown).
+     An asking price above median * 1.5 + 3 platinum is ignored (1p -> 4p is fine, 30p -> 90p is not).
+  5. Nobody is selling either: the old price is kept, as unsure as it was (level 2 once the last sale is old).
+Relics use from_live_asks instead: the average of the 3 cheapest live asks (see fetch_relics.py).
 """
 import json, os, sys, time, urllib.request, urllib.error
 from dataclasses import dataclass, field
@@ -114,7 +113,7 @@ def _out(p, level, lo=None, hi=None):
         r["range"] = [round(lo, 1), round(hi, 1)]
     return r
 
-def from_sales(rows, today=None, windows=PART_WINDOWS, cap=None):
+def from_sales(rows, today=None, windows=PART_WINDOWS, cap=None, solid=20):
     """Price from sales alone: {"p", "level", "range"?} or None when the sales are not enough."""
     t0 = _today(today)
     age = lambda d: (t0 - _day(d)) / 86400
@@ -126,10 +125,10 @@ def from_sales(rows, today=None, windows=PART_WINDOWS, cap=None):
             continue
         pairs = [(r[2], r[1]) for r in win]
         p = wmedian(pairs)
-        spread = (max(r[2] for r in win) - min(r[2] for r in win)) / p if p else 0
         lo, hi = wquantile(pairs, .25), wquantile(pairs, .75)
-        shaky = days > 7 or vol < 20 or (spread > 0.5 and p >= 4)
-        if shaky and days <= 7 and (round(hi - lo, 1) <= NARROW or hi - lo <= p * NARROW_PCT):
+        spread = (hi - lo) / p if p else 0     # the middle half of the sales, so one odd sale cannot make a price look doubtful
+        shaky = days > 7 or vol < solid or (spread > 0.6 and p >= 4)
+        if shaky and days <= 30 and (round(hi - lo, 1) <= NARROW or hi - lo <= p * NARROW_PCT):
             if hi - lo <= p * NARROW_PCT:
                 return _out(p, 0)      # 104-110: the spread means nothing next to the price, show one number
             # a range of a few platinum is still a clear answer: show it, but do not make it look doubtful
@@ -162,6 +161,55 @@ def from_asks(rows, ask, today=None, cap=None):
     p = min(ask, top)                      # never above the highest price it really sold for
     return _out(p, 1, min(p, q25), min(max(p, q75), top))
 
+# ---------- adaptive window (parts) ----------
+NEED = 15          # sales that make a price solid
+MAX_DAYS = 90      # never look further back than this
+MIN_DAYS = 3       # the shortest window: when a market is busy the price is simply "now"
+HALF_LIFE = 14     # a sale this many days old counts half as much as one today
+TRIM = 0.5         # a daily price further than 50% (plus TRIM_ABS platinum) from the middle is not a real price
+TRIM_ABS = 3.0
+THIN = 5           # fewer sales than this in MAX_DAYS: not enough for a sales price at all
+def from_sales_adaptive(rows, today=None, need=NEED, cap=None):
+    """Price from sales with a window that grows day by day until `need` sales are inside (at most MAX_DAYS).
+    Daily prices far from the middle are dropped; the rest are averaged, newer days counting more.
+    Returns {"p", "level": 0, "thin": bool, "days": window} or None (fewer than THIN sales in MAX_DAYS, or the newest
+    sale is older than 30 days: the caller then asks the sellers). `thin` = fewer than `need` sales even in MAX_DAYS."""
+    t0 = _today(today)
+    age = lambda d: (t0 - _day(d)) / 86400
+    use = sorted(((age(d), min(v, cap) if cap else v, m) for d, v, m in rows if 0 <= age(d) < MAX_DAYS))
+    if not use or sum(r[1] for r in use) < THIN or use[0][0] > 30:
+        return None
+    days = MIN_DAYS
+    while days < MAX_DAYS and sum(r[1] for r in use if r[0] < days) < need:
+        days += 1
+    win = [r for r in use if r[0] < days]
+    thin = sum(r[1] for r in win) < need
+    pairs = [(r[2], r[1]) for r in win]
+    mid = wmedian(pairs)
+    keep = [r for r in win if mid * (1 - TRIM) - TRIM_ABS <= r[2] <= mid * (1 + TRIM) + TRIM_ABS] or win
+    wt = [(r[2], r[1] * 0.5 ** (r[0] / HALF_LIFE)) for r in keep]
+    p = sum(v * w for v, w in wt) / sum(w for _, w in wt)
+    return {"p": round(p, 1), "level": 0, "thin": thin, "days": days}
+
+def agrees(p, ask):
+    """Do the sales price and the live asking price tell the same story? (within 50% or 3 platinum)"""
+    return abs(ask - p) <= max(TRIM_ABS, p * TRIM)
+
+# ---------- live asks (for markets where past sales say nothing, like relics) ----------
+LIVE_N = 3         # the price is the average of the cheapest LIVE_N asks
+BAIT = 0.5         # an ask below half of the next one (and 3 platinum or more under it) is bait, not a real price
+def from_live_asks(asks, n=LIVE_N):
+    """Price = average of the cheapest n asks of players who are online or in game: what a buyer pays right now.
+    A lone very cheap ask (bait or a mistake) is skipped. Returns {"p", "level"}: 3 or more asks = clear (level 0),
+    1 or 2 asks = few sellers (level 1), none = {"p": None, "level": 2}."""
+    a = sorted(asks)
+    while len(a) > n and a[0] < a[1] * BAIT and a[1] - a[0] >= 3:
+        a.pop(0)
+    if not a:
+        return {"p": None, "level": 2}
+    top = a[:n]
+    return {"p": round(sum(top) / len(top), 1), "level": 0 if len(top) >= n else 1}
+
 # ---------- the job ----------
 @dataclass
 class Job:
@@ -169,8 +217,10 @@ class Job:
     items: Callable[[str], str | None]         # item name -> key to store under, or None to skip the item
     windows: tuple = PART_WINDOWS
     cap: int | None = None                     # most sales one day may count for
+    solid: int = 20                            # sales needed in the window before the price counts as solid
     subtypes: tuple | None = None              # keep only these order/sale subtypes (e.g. (None, "intact"))
     label: str = "items"
+    live: bool = False                         # price from the cheapest live asks only (no sales history)
 
 def run(job):
     todo = []
@@ -198,12 +248,29 @@ def run(job):
     for key, slug in todo:
         try:
             rows = []
+            if job.live:
+                a = sells(get(f"/orders/item/{slug}/top"), job.subtypes)
+                r = from_live_asks(a)
+                if r["p"] is None:
+                    r = {"p": old[key], "level": 2} if key in old else None
+                if r:
+                    put(key, r)
+                time.sleep(DELAY)
+                continue
             try:
                 rows = history(slug, job.subtypes)
             except Exception as e:
                 print("no history:", key, e, file=sys.stderr)
             time.sleep(DELAY)
-            r = from_sales(rows, windows=job.windows, cap=job.cap)
+            r = from_sales_adaptive(rows, cap=job.cap)
+            if r and r["thin"]:
+                # few sales even over 90 days: the live asks decide whether the number can be trusted
+                a = sells(get(f"/orders/item/{slug}/top"), job.subtypes)
+                if a:
+                    ask = sum(a[:LIVE_N]) / len(a[:LIVE_N])
+                    r = {"p": r["p"], "level": 0 if agrees(r["p"], ask) else 1}
+                else:
+                    r = {"p": r["p"], "level": 1}
             if r is None:
                 a = sells(get(f"/orders/item/{slug}/top"), job.subtypes)
                 r = from_asks(rows, a[0] if a else None, cap=job.cap)
