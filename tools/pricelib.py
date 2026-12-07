@@ -7,16 +7,20 @@ Nothing else needs to change: the site reads every price file the same way.
 What a price file contains (all keys are item names):
   p : the price in platinum (the weighted median of what the item really sold for)
   u : how much to trust it. Missing = fine. 1 = unsure (orange !), 2 = very unsure (red !, the site shows no price)
-  r : [low, high] range, only when the price is unsure (level 1): the middle half of the daily sale prices
+  r : [low, high] range: the middle half of the daily sale prices. Given when the price is unsure (level 1),
+      and also for a narrow range (3 platinum or less) that is not unsure at all. Plain when level is missing.
 
 How a price is made (estimate):
   1. Sales first. Windows count back from TODAY (never from the last sale): 7 days with at least 10 sales,
      else 30 days with at least 20, else 90 days with at least 20. A single day counts for at most `cap` sales.
-     Level 1 when the window is longer than 7 days, has fewer than 20 sales, or the daily prices are scattered.
+     Level 1 when the window is longer than 7 days, has fewer than 20 sales, or the daily prices are scattered,
+     except that in a 7 day window a range of 3 platinum or less is shown plain (no level).
      A window whose newest sale is older than 30 days is not used.
   2. No usable sales: the cheapest sell orders of players who are online or in game.
-     Level 2 when fewer than 5 sales happened in 90 days, or the asking price is more than 3x away from past sales.
-     Otherwise level 1.
+     Level 2 when fewer than 5 sales happened in 90 days, or the asking price is under a third of past sales.
+     Otherwise level 1. An asking price above median * 1.5 + 3 platinum is ignored (nobody buys at that price: 1p -> 4p is fine, 30p -> 90p is not): the price
+     comes from the past sales instead (level 1, or 2 when they are older than 30 days).
+     The price never goes above the highest price the item really sold for in 90 days.
   3. Nobody is selling either: the old price is kept, and it becomes level 2 when the last sale is older than 30 days.
 """
 import json, os, sys, time, urllib.request, urllib.error
@@ -30,6 +34,12 @@ HEAD = {"Platform": "pc", "Language": "en", "Accept": "application/json",
 DELAY = 0.5      # seconds between requests (the API limit is not published, so stay gentle)
 RETRIES = 4
 PART_WINDOWS = ((7, 10), (30, 20), (90, 20))   # (days, minimum sales)
+ASK_RATIO, ASK_SLACK = 1.5, 3.0   # an ask above med * 1.5 + 3 platinum is not believable
+def ask_ceiling(med):
+    """The highest asking price we still believe. Cheap items may jump by a few platinum (1p -> 4p is fine),
+    but the bigger the price the smaller the jump we accept (30p -> 90p is not; the limit is 48p)."""
+    return med * ASK_RATIO + ASK_SLACK
+NARROW = 3.0   # a range this narrow (platinum) is shown plain, not as unsure
 
 # ---------- network ----------
 def _open(url):
@@ -97,8 +107,9 @@ def _today(today):
     return _day(today or time.strftime("%Y-%m-%d", time.gmtime()))
 
 def _out(p, level, lo=None, hi=None):
+    """level 1 and level 0 may both carry a range: level 1 shows it orange, level 0 shows it plain (a narrow range)."""
     r = {"p": round(p, 1), "level": level}
-    if level == 1 and lo is not None and hi is not None and round(hi, 1) > round(lo, 1):
+    if level < 2 and lo is not None and hi is not None and round(hi, 1) > round(lo, 1):
         r["range"] = [round(lo, 1), round(hi, 1)]
     return r
 
@@ -115,8 +126,12 @@ def from_sales(rows, today=None, windows=PART_WINDOWS, cap=None):
         pairs = [(r[2], r[1]) for r in win]
         p = wmedian(pairs)
         spread = (max(r[2] for r in win) - min(r[2] for r in win)) / p if p else 0
+        lo, hi = wquantile(pairs, .25), wquantile(pairs, .75)
         shaky = days > 7 or vol < 20 or (spread > 0.5 and p >= 4)
-        return _out(p, 1 if shaky else 0, wquantile(pairs, .25), wquantile(pairs, .75))
+        if shaky and days <= 7 and round(hi - lo, 1) <= NARROW:
+            # a range of a few platinum is still a clear answer: show it, but do not make it look doubtful
+            return _out(p, 0, lo, hi) if hi > lo else _out(p, 0)
+        return _out(p, 1 if shaky else 0, lo, hi)
     return None
 
 def from_asks(rows, ask, today=None, cap=None):
@@ -133,9 +148,14 @@ def from_asks(rows, ask, today=None, cap=None):
         return _out(ask, 2)
     pairs = [(r[2], r[1]) for r in win]
     med = wmedian(pairs)
-    if med and (ask > 3 * med or ask < med / 3):
+    q25, q75, top = wquantile(pairs, .25), wquantile(pairs, .75), max(r[2] for r in win)
+    if med and ask > ask_ceiling(med):
+        # Sellers want far more than it ever sold for, so nobody buys at that price: trust the past sales instead.
+        return _out(med, 1 if recent else 2, q25, q75) if recent else _out(med, 2)
+    if med and ask < med / 3:
         return _out(ask, 2)
-    return _out(ask, 1, min(ask, wquantile(pairs, .25)), max(ask, wquantile(pairs, .75)))
+    p = min(ask, top)                      # never above the highest price it really sold for
+    return _out(p, 1, min(p, q25), min(max(p, q75), top))
 
 # ---------- the job ----------
 @dataclass
