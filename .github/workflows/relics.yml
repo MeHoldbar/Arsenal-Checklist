@@ -1,7 +1,7 @@
 name: Update relic prices
 on:
   schedule:
-    - cron: "43 2 * * *"     # once a day
+    - cron: "43 */3 * * *"   # every 3 hours
   workflow_dispatch:          # lets you press "Run workflow" by hand
 permissions:
   contents: write
