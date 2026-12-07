@@ -40,6 +40,7 @@ def ask_ceiling(med):
     but the bigger the price the smaller the jump we accept (30p -> 90p is not; the limit is 48p)."""
     return med * ASK_RATIO + ASK_SLACK
 NARROW = 3.0   # a range this narrow (platinum) is shown plain, not as unsure
+NARROW_PCT = 0.10   # a range within 10% of the price is not worth showing at all (104-110 is just ~107)
 
 # ---------- network ----------
 def _open(url):
@@ -128,7 +129,9 @@ def from_sales(rows, today=None, windows=PART_WINDOWS, cap=None):
         spread = (max(r[2] for r in win) - min(r[2] for r in win)) / p if p else 0
         lo, hi = wquantile(pairs, .25), wquantile(pairs, .75)
         shaky = days > 7 or vol < 20 or (spread > 0.5 and p >= 4)
-        if shaky and days <= 7 and round(hi - lo, 1) <= NARROW:
+        if shaky and days <= 7 and (round(hi - lo, 1) <= NARROW or hi - lo <= p * NARROW_PCT):
+            if hi - lo <= p * NARROW_PCT:
+                return _out(p, 0)      # 104-110: the spread means nothing next to the price, show one number
             # a range of a few platinum is still a clear answer: show it, but do not make it look doubtful
             return _out(p, 0, lo, hi) if hi > lo else _out(p, 0)
         if not shaky:
