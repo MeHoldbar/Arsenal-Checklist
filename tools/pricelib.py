@@ -131,7 +131,9 @@ def from_sales(rows, today=None, windows=PART_WINDOWS, cap=None):
         if shaky and days <= 7 and round(hi - lo, 1) <= NARROW:
             # a range of a few platinum is still a clear answer: show it, but do not make it look doubtful
             return _out(p, 0, lo, hi) if hi > lo else _out(p, 0)
-        return _out(p, 1 if shaky else 0, lo, hi)
+        if not shaky:
+            return _out(p, 0)          # a healthy price is one number, no range
+        return _out(p, 1, lo, hi)
     return None
 
 def from_asks(rows, ask, today=None, cap=None):
