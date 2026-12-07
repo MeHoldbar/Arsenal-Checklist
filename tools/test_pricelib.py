@@ -19,7 +19,11 @@ check("steady", from_sales([(d(1), 12, 5.0), (d(2), 10, 5.0)], T), {"p": 5.0, "l
 r = from_sales([(d(1), 12, 3.0), (d(2), 10, 9.0), (d(3), 12, 6.0)], T)
 check("scattered level", r["level"], 1); check("scattered range", r["range"][0] < r["p"] <= r["range"][1], True)
 # 12 sales only: unsure
-check("thin", from_sales([(d(1), 12, 5.0)], T)["level"], 1)
+check("thin but exact", from_sales([(d(1), 12, 5.0)], T), {"p": 5.0, "level": 0})
+r = from_sales([(d(1), 6, 9.0), (d(2), 6, 11.0)], T)
+check("narrow range plain", (r["level"], r["range"]), (0, [9.0, 11.0]))
+r = from_sales([(d(1), 6, 5.0), (d(2), 6, 20.0)], T)
+check("wide range unsure", r["level"], 1)
 # old sales never count as current
 check("old only", from_sales([(d(80), 30, 5.0)], T), None)
 # 30-day window gives level 1
@@ -32,7 +36,18 @@ check("asks few sales", from_asks([(d(10), 2, 5.0)], 6.0, T)["level"], 2)
 check("asks none sold", from_asks([], 6.0, T)["level"], 2)
 # asks 3x away from sales -> red; close -> orange with a range
 rows = [(d(10), 8, 1.2)]
-check("asks far", from_asks(rows, 10.0, T)["level"], 2)
+r = from_asks(rows, 10.0, T)
+check("asks far above uses sales", (r["p"], r["level"]), (1.2, 1))
+check("asks far above, sales stale", from_asks([(d(50), 8, 1.2)], 10.0, T), {"p": 1.2, "level": 2})
+r = from_asks([(d(5), 4, 40.0), (d(9), 4, 50.0)], 100.0, T)
+check("never above the top sale", r["p"] <= 50.0, True)
+check("cheap ask stays red", from_asks([(d(5), 8, 30.0)], 5.0, T)["level"], 2)
+check("1p item may jump to 4p", from_asks([(d(5), 8, 1.0)], 4.0, T)["level"], 1)
+check("1p item at 5p is not believed", from_asks([(d(5), 8, 1.0)], 5.0, T)["p"], 1.0)
+check("30p item at 90p is not believed", from_asks([(d(5), 8, 30.0)], 90.0, T)["p"], 30.0)
+check("30p item at 45p is believed", from_asks([(d(5), 8, 30.0), (d(6), 8, 40.0)], 45.0, T)["p"], 40.0)
+r = from_asks([(d(5), 4, 40.0), (d(9), 4, 50.0)], 60.0, T)
+check("near ask capped at top sale", r["p"], 50.0)
 r = from_asks([(d(10), 8, 5.0)], 6.0, T)
 check("asks near", r["level"], 1)
 # nobody selling
